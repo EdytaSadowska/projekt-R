@@ -180,6 +180,6 @@ dane_czyste <- complete(imp)
 
 ```{r}
 #sprawdzenie, czy są jeszcze jakieś braki danych
-sum(is.na(dane_czyste))
+sum(is.na(imp))
 ```
 
