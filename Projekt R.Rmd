@@ -159,9 +159,27 @@ dane_polaczone$Stan <- as.factor(dane_polaczone$Stan)
 ```
 
 ```{r}
-
 #Uzupełnianie braków danych
 imp <- mice(dane_polaczone, m=5, maxit=5, printFlag = FALSE)
 
+```
+
+
+```{r}
+#Wykresy, żeby zobaczyć, jak działały modele
+plot_trace(imp, trend=TRUE)
+
+ggmince(imp, aes(x=, y=)) + geom_density()
+ggmince(imp, aes(x=)) + geom_density()
+```
+
+```{r}
+#zapis czystych danych
+dane_czyste <- complete(imp)
+```
+
+```{r}
+#sprawdzenie, czy są jeszcze jakieś braki danych
+sum(is.na(dane_czyste))
 ```
 
