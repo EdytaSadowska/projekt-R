@@ -2,6 +2,8 @@
 title: "Projekt R"
 output: html_document
 date: "2026-11-20"
+editor_options: 
+  chunk_output_type: inline
 ---
 
 ```{r setup, include=FALSE}
@@ -79,6 +81,25 @@ gg_miss_fct(dane_polaczone, fct=Rodzaj.paliwa)
 
 
 ```{r}
+#plot_miss(rhanes)
+plot_pattern(dane_polaczone)
+```
 
+```{r}
+ggmice(dane_polaczone, aes(x= Rok.produkcji ,y= Tempomat)) +
+  geom_point(size=2) +
+  labs(title="Tempomat a Rok produkcji - wartości obserwowane i brakujące")
+```
+
+```{r}
+ggmice(dane_polaczone, aes(x= Rodzaj.paliwa ,y= Pojemność.skokowa)) +
+  geom_point(size=2) +
+  labs(title="Rodzaj paliwa a Pojemność skokowa - wartości obserwowane i brakujące")
+```
+
+```{r}
+ggmice(dane_polaczone, aes(x= Rodzaj.paliwa ,y= Spalanie.W.Mieście)) +
+ geom_point(size=2) +
+  labs(title="Rodzaj paliwa a Spalanie w mieście - wartości obserwowane i brakujące")
 ```
 
