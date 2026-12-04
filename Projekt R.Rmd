@@ -107,3 +107,31 @@ ggmice(dane_polaczone, aes(x= Rodzaj.paliwa ,y= Spalanie.W.Mieście)) +
   labs(title="Rodzaj paliwa a Spalanie w mieście - wartości obserwowane i brakujące")
 ```
 
+```{r}
+#Dodawanie ID
+dane_polaczone$auto_id <- sprintf("%03d", 1:nrow(dane_polaczone))
+```
+
+
+```{r}
+#reguły na dziwne dane
+reguly <- validator(
+  Cena >0,
+  Rok.produkcji <2023 & Rok.produkcji >1900,
+  Wiek >=0,
+  Przebieg >=0,
+  Pojemność.skokowa>=49,
+  Moc>0,
+  Spalanie.W.Mieście>0,
+  Liczba.drzwi %in% c(2,3,4,5),
+  Liczba.miejsc %in% c(2,4,5,6,7,8,9),
+  Cena_pln >0
+)
+```
+
+```{r}
+cf <- confront(dane_polaczone, reguly, key="auto_id")
+summary(cf)
+barplot(cf)
+```
+
