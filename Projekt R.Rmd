@@ -117,7 +117,7 @@ dane_polaczone$auto_id <- sprintf("%03d", 1:nrow(dane_polaczone))
 #reguły na dziwne dane
 reguly <- validator(
   Cena >0,
-  Rok.produkcji <2023 & Rok.produkcji >1900,
+  Rok.produkcji <=2023 & Rok.produkcji >1900,
   Wiek >=0,
   Przebieg >=0,
   Pojemność.skokowa>=49,
@@ -133,5 +133,35 @@ reguly <- validator(
 cf <- confront(dane_polaczone, reguly, key="auto_id")
 summary(cf)
 barplot(cf)
+```
+
+
+```{r}
+dane_polaczone$Liczba.drzwi<-as.factor(dane_polaczone$Liczba.drzwi)
+dane_polaczone$Liczba.miejsc<-as.factor(dane_polaczone$Liczba.miejsc)
+error_locations <- locate_errors(dane_polaczone,reguly)
+summary(error_locations)
+
+dane_naprawione <-replace_errors(dane_polaczone,reguly)
+```
+
+
+```{r}
+# Zmiana kategorii danych
+dane_polaczone$Rok.produkcji<-as.integer(dane_polaczone$Rok.produkcji)
+dane_polaczone$Wiek<-as.integer(dane_polaczone$Wiek)
+dane_polaczone$Tempomat<-as.factor(dane_polaczone$Tempomat)
+dane_polaczone$Lampy.bi.ksenonowe<-as.factor(dane_polaczone$Lampy.bi.ksenonowe)
+dane_polaczone$Oferta.od <- as.factor(dane_polaczone$Oferta.od)
+dane_polaczone$Stan <- as.factor(dane_polaczone$Stan)
+
+
+```
+
+```{r}
+
+#Uzupełnianie braków danych
+imp <- mice(dane_polaczone, m=5, maxit=5, printFlag = FALSE)
+
 ```
 
