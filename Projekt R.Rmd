@@ -15,6 +15,11 @@ library(readr)
 #pakiety do wizualizacji braków danych i czyszczenia
 library(naniar)
 library(tidyverse)
+library(ggmice)
+library(mice)
+library(ggplot2)
+library(glmnet)
+library(mitml)
 ```
 
 ```{r}
