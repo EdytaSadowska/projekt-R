@@ -175,7 +175,7 @@ ggmince(imp, aes(x=)) + geom_density()
 
 ```{r}
 #zapis czystych danych
-dane_czyste <- complete(imp)
+dane_czyste <- complete(imp,1)
 ```
 
 ```{r}
