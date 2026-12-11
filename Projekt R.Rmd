@@ -38,7 +38,7 @@ locations <- read_delim("locations.csv",
 ```{r}
 #Usunięcie niepotrzebnych kolumn z pliku locations
 locations <- locations %>%
-  select(-c(modified_location, terc_gmina, gmina, terc_powiat, powiat, terc_wojew, wojewodztwo))
+  select(-c(modified_location, terc_gmina, gmina, terc_powiat, powiat, terc_wojew))
 ```
 
 ```{r}
@@ -46,6 +46,7 @@ locations <- locations %>%
 dane_polaczone <- otomoto_plik %>%
   left_join(locations, by = "Lokalizacja")
 ```
+
 
 ```{r}
 #Zapis gotowego pliku
@@ -147,20 +148,31 @@ dane_naprawione <-replace_errors(dane_polaczone,reguly)
 
 
 ```{r}
+#Usunięcie niepotrzebnych kolumn z pliku dane_naprawione
+dane_naprawione <- dane_naprawione %>%
+  select(-c(Tempomat, Lampy.bi.ksenonowe))
+  select(-c(Generacja))
+```
+
+```{r}
+#Usunięcie niepotrzebnych kolumn z pliku dane_naprawione
+dane_naprawione <- dane_naprawione %>%
+  select(-c(Generacja))
+```
+
+
+```{r}
 # Zmiana kategorii danych
-dane_polaczone$Rok.produkcji<-as.integer(dane_polaczone$Rok.produkcji)
-dane_polaczone$Wiek<-as.integer(dane_polaczone$Wiek)
-dane_polaczone$Tempomat<-as.factor(dane_polaczone$Tempomat)
-dane_polaczone$Lampy.bi.ksenonowe<-as.factor(dane_polaczone$Lampy.bi.ksenonowe)
-dane_polaczone$Oferta.od <- as.factor(dane_polaczone$Oferta.od)
-dane_polaczone$Stan <- as.factor(dane_polaczone$Stan)
-
-
+dane_naprawione$Rok.produkcji<-as.integer(dane_naprawione$Rok.produkcji)
+dane_naprawione$Wiek<-as.integer(dane_naprawione$Wiek)
+dane_naprawione$wojewodztwo<-as.factor(dane_naprawione$wojewodztwo)
+dane_naprawione$Oferta.od <- as.factor(dane_naprawione$Oferta.od)
+dane_naprawione$Stan <- as.factor(dane_naprawione$Stan)
 ```
 
 ```{r}
 #Uzupełnianie braków danych
-imp <- mice(dane_polaczone, m=5, maxit=5, printFlag = FALSE)
+imp <- mice(dane_naprawione, m=5, maxit=5, printFlag = FALSE)
 
 ```
 
@@ -169,8 +181,8 @@ imp <- mice(dane_polaczone, m=5, maxit=5, printFlag = FALSE)
 #Wykresy, żeby zobaczyć, jak działały modele
 plot_trace(imp, trend=TRUE)
 
-ggmince(imp, aes(x=, y=)) + geom_density()
-ggmince(imp, aes(x=)) + geom_density()
+ggmice(imp, aes(x=, y=)) + geom_density()
+ggmice(imp, aes(x=)) + geom_density()
 ```
 
 ```{r}
@@ -180,6 +192,17 @@ dane_czyste <- complete(imp,1)
 
 ```{r}
 #sprawdzenie, czy są jeszcze jakieś braki danych
-sum(is.na(imp))
+sum(is.na(dane_czyste))
+```
+
+```{r}
+# 1. Lista zmiennych pominiętych przez algorytm i powód odrzucenia
+imp$loggedEvents
+
+# 2. W jakich kolumnach dokładnie zostały braki (pokaże tylko kolumny z NA > 0)
+colSums(is.na(dane_czyste))[colSums(is.na(dane_czyste)) > 0]
+
+# 3. Sprawdzenie typów kolumn w tabeli wejściowej
+str(dane_polaczone)
 ```
 
