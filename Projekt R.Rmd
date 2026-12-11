@@ -151,7 +151,6 @@ dane_naprawione <-replace_errors(dane_polaczone,reguly)
 #Usunięcie niepotrzebnych kolumn z pliku dane_naprawione
 dane_naprawione <- dane_naprawione %>%
   select(-c(Tempomat, Lampy.bi.ksenonowe))
-  select(-c(Generacja))
 ```
 
 ```{r}
@@ -203,6 +202,6 @@ imp$loggedEvents
 colSums(is.na(dane_czyste))[colSums(is.na(dane_czyste)) > 0]
 
 # 3. Sprawdzenie typów kolumn w tabeli wejściowej
-str(dane_polaczone)
+str(dane_naprawione)
 ```
 
