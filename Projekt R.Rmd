@@ -35,6 +35,7 @@ locations <- read_delim("locations.csv",
     delim = "|", escape_double = FALSE, trim_ws = TRUE)
 
 ```
+
 ```{r}
 #Usunięcie niepotrzebnych kolumn z pliku locations
 locations <- locations %>%
@@ -46,7 +47,6 @@ locations <- locations %>%
 dane_polaczone <- otomoto_plik %>%
   left_join(locations, by = "Lokalizacja")
 ```
-
 
 ```{r}
 #Zapis gotowego pliku
@@ -68,22 +68,18 @@ dane_polaczone %>%
 select(20:42) %>%
   vis_miss(warn_large_data = FALSE)
 ```
-#tu bedzie komentarz...
 
+#tu bedzie komentarz...
 
 ```{r}
 gg_miss_upset(dane_polaczone)
 ```
-
-
 
 ```{r}
 #zależności między brakami danych a zmiennymi kategorycznymi
 
 gg_miss_fct(dane_polaczone, fct=Rodzaj.paliwa)
 ```
-
-
 
 ```{r}
 #plot_miss(rhanes)
@@ -113,7 +109,6 @@ ggmice(dane_polaczone, aes(x= Rodzaj.paliwa ,y= Spalanie.W.Mieście)) +
 dane_polaczone$auto_id <- sprintf("%03d", 1:nrow(dane_polaczone))
 ```
 
-
 ```{r}
 #reguły na dziwne dane
 reguly <- validator(
@@ -136,7 +131,6 @@ summary(cf)
 barplot(cf)
 ```
 
-
 ```{r}
 dane_polaczone$Liczba.drzwi<-as.factor(dane_polaczone$Liczba.drzwi)
 dane_polaczone$Liczba.miejsc<-as.factor(dane_polaczone$Liczba.miejsc)
@@ -145,7 +139,6 @@ summary(error_locations)
 
 dane_naprawione <-replace_errors(dane_polaczone,reguly)
 ```
-
 
 ```{r}
 #Usunięcie niepotrzebnych kolumn z pliku dane_naprawione
@@ -159,7 +152,6 @@ dane_naprawione <- dane_naprawione %>%
   select(-c(Generacja))
 ```
 
-
 ```{r}
 # Zmiana kategorii danych
 dane_naprawione$Rok.produkcji<-as.integer(dane_naprawione$Rok.produkcji)
@@ -171,10 +163,10 @@ dane_naprawione$Stan <- as.factor(dane_naprawione$Stan)
 
 ```{r}
 #Uzupełnianie braków danych
-imp <- mice(dane_naprawione, m=5, maxit=5, printFlag = FALSE)
+imp <- mice(dane_naprawione, m=5, maxit=5, method="pmm", printFlag = FALSE)
+imp
 
 ```
-
 
 ```{r}
 #Wykresy, żeby zobaczyć, jak działały modele
@@ -204,4 +196,8 @@ colSums(is.na(dane_czyste))[colSums(is.na(dane_czyste)) > 0]
 # 3. Sprawdzenie typów kolumn w tabeli wejściowej
 str(dane_naprawione)
 ```
+```{r}
 
+write_csv(dane_czyste, "otomoto_nowe.csv")
+
+```
