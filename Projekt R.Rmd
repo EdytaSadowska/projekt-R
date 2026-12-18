@@ -29,6 +29,7 @@ library(errorlocate)
 library(scales)
 library(geodata)
 library(sf)
+library(ggdist)
 ```
 
 ```{r}
@@ -207,7 +208,7 @@ saveRDS(dane_czyste, "otomoto_nowe.rds")
 ```
 
 ```{r}
-
+# srednia cena w wojewodztwach
 srednia_cena <- dane_czyste %>%
   group_by(wojewodztwo) %>%
   summarise(srednia_cena = mean(Cena, na.rm = TRUE))
@@ -232,7 +233,7 @@ ggplot(srednia_cena, aes(x = reorder(wojewodztwo, srednia_cena), y = srednia_cen
 ```
 
 ```{r}
-
+# mapka
 polska <- gadm(country = "POL", level = 1, path = tempdir()) %>%
   st_as_sf()
 print(unique(polska$NAME_1))
@@ -266,6 +267,7 @@ ggplot(mapa_danych) +
 ```
 
 ```{r}
+# cena od pojemności
 
 ggplot(dane_czyste, aes(x = Pojemność.skokowa, y = Cena)) +
   geom_point(color = "#2C7FB8", size = 2, alpha = 0.2) +
@@ -282,6 +284,7 @@ ggplot(dane_czyste, aes(x = Pojemność.skokowa, y = Cena)) +
 ```
 
 ```{r}
+# przebieg od wieku samochodu
 
 ggplot(dane_czyste, aes(x = Wiek, y = Przebieg)) +
   geom_jitter(width = 0.25, height = 0, color = "#2C7FB8", alpha = 0.2) +
@@ -297,6 +300,7 @@ ggplot(dane_czyste, aes(x = Wiek, y = Przebieg)) +
 ```
 
 ```{r}
+# samochod od formy albo od prywtanego sprzedawcy
 
 ggplot(dane_czyste, aes(x = Oferta.od, y = Cena, fill = Oferta.od)) +
   geom_violin(alpha = 0.6, trim = FALSE, show.legend = FALSE) +
@@ -315,6 +319,7 @@ ggplot(dane_czyste, aes(x = Oferta.od, y = Cena, fill = Oferta.od)) +
 ```
 
 ```{r}
+# średnia moc od marki
 
 srednia_moc <- dane_czyste %>%
   group_by(Marka.pojazdu) %>%
@@ -344,6 +349,41 @@ ggplot(srednia_moc, aes(x = reorder(Marka.pojazdu, srednia_moc), y = srednia_moc
 ```
 
 ```{r}
-#dodać raincloud w tym chunku
+# Raincloud 
+
+ggplot(otomoto_nowe, aes(x = `Skrzynia.biegów`, y = Cena, fill = `Skrzynia.biegów`)) +
+  ggdist::stat_halfeye(
+    adjust = .9,
+    width = .65,
+    justification = -.25,
+    .width = 0,
+    point_colour = NA,
+    alpha = .65
+  ) +
+  geom_boxplot(
+    width = .13,
+    outlier.shape = NA,
+    position = position_nudge(x = .12),
+    alpha = .85
+  ) +
+  geom_point(
+    data = punkty_skrzynia,
+    aes(x = `Skrzynia.biegów`, y = Cena), # bez as.numeric()!
+    position = position_jitter(width = .07, height = 0, seed = 2026),
+    inherit.aes = FALSE,
+    size = .6,
+    alpha = .2,
+    color = "#183153"
+  ) +
+  scale_fill_manual(values = kolory_skrzyni, guide = "none") +
+  # Skala logarytmiczna sprawia, że rozkład jest czytelny od tanich do drogich aut:
+  scale_y_log10(labels = label_number(big.mark = " ", decimal.mark = ",")) +
+  labs(
+    title = "Raincloud: rozkład ceny dla manualnej i automatycznej skrzyni biegów",
+    subtitle = "Gęstość = rozkład · pudełko = kwartyle · kropki = próbka obserwacji (skala log)",
+    x = "Skrzynia biegów",
+    y = "Cena (zł, skala log)"
+  ) +
+  theme_minimal()
 ```
 
