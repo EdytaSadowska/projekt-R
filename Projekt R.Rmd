@@ -244,15 +244,34 @@ dane_do_mice <- dane_do_mice %>%
 ```
 
 ```{r}
-# Krok 5. Uzupełnianie braków danych (metoda ze screena)
-imp1 <- mice(dane_do_mice, m = 5, maxit = 5, method = "pmm", printFlag = FALSE)
-imp1
+# Tylko te 4 wybrane kolumny bierzemy do mince
+wybrane_kolumny <- c(
+  "Skrzynia.biegów",
+  "Napęd",
+  "Rodzaj.koloru",
+  "Kraj.pochodzenia"
+)
 ```
 
 ```{r}
-# Zapisanie uzupełnionych danych do nowej ramki danych
-dane_gotowe <- complete(imp1, 1)
+#Podział danych na wybrane kolumny do mice oraz resztę tabeli
+dane_do_modelu <- dane_do_mice %>% select(all_of(wybrane_kolumny))
+dane_reszta    <- dane_do_mice %>% select(-all_of(wybrane_kolumny))
 ```
+
+```{r}
+# 3. Uruchomienie mice tylko na tych 4 kolumnach
+imp1 <- mice(dane_do_modelu, m = 1, maxit = 1, printFlag = TRUE)
+imp1
+```
+
+
+```{r}
+# 4. Zapisanie uzupełnionych danych i połączenie z powrotem z resztą
+dane_model_uzupelnione <- complete(imp1, 1)
+dane_gotowe <- bind_cols(dane_reszta, dane_model_uzupelnione)
+```
+
 
 ```{r}
 # Sprawdzenie, czy są jeszcze jakieś braki danych (powinno być 0)

@@ -3,6 +3,13 @@ title: "Wizualizacje"
 output: html_document
 date: "2026-12-18"
 ---
+```{r}
+library(scales)
+library(geodata)
+library(sf)
+library(ggdist)
+```
+
 
 ```{r}
 #Wczytanie danych do wizualizacji
