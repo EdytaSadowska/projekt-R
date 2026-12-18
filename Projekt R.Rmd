@@ -343,3 +343,7 @@ ggplot(srednia_moc, aes(x = reorder(Marka.pojazdu, srednia_moc), y = srednia_moc
 
 ```
 
+```{r}
+#dodać raincloud w tym chunku
+```
+
