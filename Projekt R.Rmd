@@ -26,6 +26,9 @@ library(validate)
 library(validatetools)
 library(dcmodify)
 library(errorlocate)
+library(scales)
+library(geodata)
+library(sf)
 ```
 
 ```{r}
@@ -199,5 +202,144 @@ str(dane_naprawione)
 ```{r}
 
 write_csv(dane_czyste, "otomoto_nowe.csv")
+saveRDS(dane_czyste, "otomoto_nowe.rds")
 
 ```
+
+```{r}
+
+srednia_cena <- dane_czyste %>%
+  group_by(wojewodztwo) %>%
+  summarise(srednia_cena = mean(Cena, na.rm = TRUE))
+
+ggplot(srednia_cena, aes(x = reorder(wojewodztwo, srednia_cena), y = srednia_cena)) +
+  geom_col(fill = "#2C7FB8") +
+  coord_flip() +
+  scale_y_continuous(labels = label_number(big.mark = " ", suffix = " zł")) +
+  geom_text(
+    aes(label = paste0(format(round(srednia_cena), big.mark = " "), " zł")),
+    hjust = -0.1,
+    size = 2.5
+  ) +
+  expand_limits(y = max(srednia_cena$srednia_cena) * 1.15) +
+  labs(
+    title = "Średnia cena samochodu w zależności od województwa",
+    x = NULL,
+    y = "Średnia cena"
+  ) +
+  theme_minimal()
+
+```
+
+```{r}
+
+polska <- gadm(country = "POL", level = 1, path = tempdir()) %>%
+  st_as_sf()
+print(unique(polska$NAME_1))
+mapa_danych <- polska %>%
+  mutate(klucz = tolower(NAME_1)) %>%
+  left_join(
+    srednia_cena %>% mutate(klucz = tolower(wojewodztwo)),
+    by = "klucz"
+  )
+
+ggplot(mapa_danych) +
+  geom_sf(aes(fill = srednia_cena), color = "white", linewidth = 0.4) +
+  geom_sf_text(aes(label = paste0(round(srednia_cena / 1000), " tys.")), size = 2.5, color = "black") +
+  scale_fill_gradient(
+    low = "#deebf7",
+    high = "#08519c",
+    na.value = "grey90",
+    labels = label_number(big.mark = " ", suffix = " zł"),
+    name = "Średnia cena"
+  ) +
+  labs(
+    title = "Średnia cena samochodu w zależności od województwa",
+    caption = "Źródło granic województw: GADM"
+  ) +
+  theme_void() +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, margin = margin(b = 10)),
+    legend.position = "right"
+  )
+
+```
+
+```{r}
+
+ggplot(dane_czyste, aes(x = Pojemność.skokowa, y = Cena)) +
+  geom_point(color = "#2C7FB8", size = 2, alpha = 0.2) +
+  geom_smooth(method = "lm", color = "#D95F02", se = TRUE) +
+  scale_x_continuous(labels = label_number(big.mark = " ", suffix = " cm³")) +
+  scale_y_log10(labels = label_number(big.mark = " ", suffix = " zł")) +
+  labs(
+    title = "Zależność ceny samochodu od pojemności skokowej",
+    x = "Pojemność skokowa",
+    y = "Cena samochodu"
+  ) +
+  theme_minimal()
+
+```
+
+```{r}
+
+ggplot(dane_czyste, aes(x = Wiek, y = Przebieg)) +
+  geom_jitter(width = 0.25, height = 0, color = "#2C7FB8", alpha = 0.2) +
+  scale_x_continuous(breaks = pretty_breaks()) +
+  scale_y_continuous(labels = label_number(big.mark = " ", suffix = " km")) +
+  labs(
+    title = "Zależność przebiegu od wieku samochodu",
+    x = "Wiek samochodu (lata)",
+    y = "Przebieg"
+  ) +
+  theme_minimal()
+
+```
+
+```{r}
+
+ggplot(dane_czyste, aes(x = Oferta.od, y = Cena, fill = Oferta.od)) +
+  geom_violin(alpha = 0.6, trim = FALSE, show.legend = FALSE) +
+  geom_boxplot(width = 0.12, fill = "white", alpha = 0.8, show.legend = FALSE) +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 4, color = "red") +
+  coord_cartesian(ylim = c(0, 500000)) +
+  scale_fill_manual(values = c("Osoba prywatna" = "#2C7FB8", "Firma" = "#D95F02")) +
+  scale_y_continuous(labels = label_number(big.mark = " ", suffix = " zł")) +
+  labs(
+    title = "Cena samochodu w zależności od rodzaju sprzedawcy",
+    x = "Oferta od",
+    y = "Cena samochodu"
+  ) +
+  theme_minimal()
+
+```
+
+```{r}
+
+srednia_moc <- dane_czyste %>%
+  group_by(Marka.pojazdu) %>%
+  summarise(
+    srednia_moc = mean(Moc, na.rm = TRUE),
+    liczba_aut = n()
+  ) %>%
+  slice_max(order_by = liczba_aut, n = 15)
+
+ggplot(srednia_moc, aes(x = reorder(Marka.pojazdu, srednia_moc), y = srednia_moc)) +
+  geom_col(fill = "#2C7FB8") +
+  geom_text(
+    aes(label = paste0(round(srednia_moc), " KM")),
+    hjust = -0.1,
+    size = 2.5
+  ) +
+  coord_flip() +
+  scale_y_continuous(labels = label_number(suffix = " KM")) +
+  expand_limits(y = max(srednia_moc$srednia_moc) * 1.15) +
+  labs(
+    title = "Średnia moc silnika w zależności od marki",
+    x = NULL,
+    y = "Średnia moc"
+  ) +
+  theme_minimal()
+
+```
+
